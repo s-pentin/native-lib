@@ -33,4 +33,9 @@ public final class NativeMethod {
 
         return layouts;
     }
+
+    public String getNativeName() {
+        var annotation = method.getAnnotation(NativeName.class);
+        return annotation == null ? method.getName() : annotation.value();
+    }
 }
