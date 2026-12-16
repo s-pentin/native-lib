@@ -15,7 +15,11 @@ public class NativeLibrary {
 
     public NativeLibrary(Path path) {
         Arena arena = Arena.ofAuto();
-        this.library = SymbolLookup.libraryLookup(path, arena);
+        try {
+            this.library = SymbolLookup.libraryLookup(path.toAbsolutePath().toString(), arena);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Failed to load native library: " + path, e);
+        }
         this.linker = Linker.nativeLinker();
     }
 
