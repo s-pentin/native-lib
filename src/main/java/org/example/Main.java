@@ -1,27 +1,26 @@
 package org.example;
 
-import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
-import java.lang.foreign.SymbolLookup;
 import java.nio.file.Path;
 
-import static java.lang.foreign.ValueLayout.*;
-
 public class Main {
-    public static void main(String[] args) throws Throwable {
+
+    public static void main(String[] args) {
         Path path = Path.of(System.getProperty("example.library"));
-        System.out.println("Тестовая библиотека: " + path);
+        ExampleLibrary library = NativeLoader.load(path, ExampleLibrary.class);
 
-        try (var arena = Arena.ofConfined()) {
-            var library = SymbolLookup.libraryLookup(path, arena);
-            var address = library.find("calculate").orElseThrow();
+        double result = library.calculate(2, 3.5, 4.0f);
+        System.out.println("calculate(2, 3.5, 4.0f) = " + result);
 
-            var signature = FunctionDescriptor.of(JAVA_DOUBLE, JAVA_INT, JAVA_DOUBLE, JAVA_FLOAT);
-            var calculate = Linker.nativeLinker().downcallHandle(address, signature);
+        long identity64 = library.identity64(3L);
+        System.out.println("identity64(3L) = " + identity64);
 
-            double result = (double) calculate.invokeExact(2, 3.5, 4.0f);
-            System.out.println("calculate(2, 3.5, 4.0f) = " + result);
-        }
+        float half = library.half(-2.5f);
+        System.out.println("half(-2.5f) = " + half);
+
+        library.storeValue(42);
+        System.out.println("storeValue(42)");
+
+        int stored = library.readValue();
+        System.out.println("readValue() = " + stored);
     }
 }
